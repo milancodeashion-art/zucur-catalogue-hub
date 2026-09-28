@@ -199,7 +199,7 @@ function ProductDetailPage() {
                     }`}
                     aria-label={`View image ${index + 1}`}
                   >
-                    <img src={imageSrc(image.image_url) ?? ""} alt="" className="size-full object-cover" />
+                    <img src={imageSrc(image.image_url) ?? ""} alt={`${product.name} — view ${index + 1}`} loading="lazy" className="size-full object-cover" />
                   </button>
                 ))}
               </div>

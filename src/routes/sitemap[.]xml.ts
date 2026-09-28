@@ -4,7 +4,7 @@ import { getRouterInstance } from "@tanstack/react-start";
 import { sitemapPathForLocation, sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
 import { isSitemapRouteIncluded } from "@/lib/sitemap";
 
-const BASE_URL = "https://zucur-catalogue-hub.lovable.app";
+const BASE_URL = "https://zucurmart.in";
 
 const PRODUCT_ROUTE_ID = "/products/$slug";
 const CATEGORY_ROUTE_ID = "/categories/$slug";
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         if (entries.length === 0) {
           return new Response("No pages are included in this sitemap.", {
             status: 404,
-            headers: { "Cache-Control": "no-store" },
+            headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },
           });
         }
 
