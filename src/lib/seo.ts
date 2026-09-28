@@ -3,7 +3,7 @@
  * Metadata only — no visual or behavioural changes.
  */
 
-export const SITE_URL = "https://zucur-catalogue-hub.lovable.app";
+export const SITE_URL = "https://zucurmart.in";
 export const SITE_NAME = "Zucur Mart";
 export const GOOGLE_BUSINESS_PROFILE = "https://share.google/DBOMKhPlebvtBCjoF";
 
@@ -52,7 +52,7 @@ export function seoHead(input: SeoInput) {
     meta.push({ name: "twitter:image", content: absoluteImage });
   }
 
-  if (input.noindex) meta.push({ name: "robots", content: "noindex, nofollow" });
+  if (input.noindex) meta.push({ name: "robots", content: "noindex, follow" });
 
   return { meta, links: [{ rel: "canonical", href: url }] };
 }

@@ -103,6 +103,7 @@ function ContactPage() {
                   style={{ backgroundColor: social.color }}
                   className="group/social grid size-11 place-items-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
+                  <span className="sr-only">{social.label}</span>
                   <SocialIcon
                     path={social.path}
                     className="size-5 text-white transition-transform duration-200 group-hover/social:scale-110"
@@ -118,6 +119,7 @@ function ContactPage() {
                   style={{ backgroundColor: "#25D366" }}
                   className="group/social grid size-11 place-items-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 >
+                  <span className="sr-only">WhatsApp</span>
                   <SocialIcon
                     path={WHATSAPP_PATH}
                     className="size-5 text-white transition-transform duration-200 group-hover/social:scale-110"

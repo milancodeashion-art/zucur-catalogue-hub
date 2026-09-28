@@ -69,6 +69,7 @@ export function FloatingSocialBar() {
           style={{ backgroundColor: social.color }}
           className="group/social grid size-10 place-items-center rounded-full shadow-lg ring-1 ring-black/5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 sm:size-11"
         >
+          <span className="sr-only">{social.label}</span>
           <SocialIcon
             path={social.path}
             className="size-[18px] text-white transition-transform duration-200 group-hover/social:scale-110 sm:size-5"
