@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone, Clock } from "lucide-react";
 
 import zucurLogo from "@/assets/zucur_logo.png";
 import { categoriesQuery, settingsQuery } from "@/lib/catalog";
+import { GOOGLE_MAPS_PIN_PATH, GOOGLE_MAPS_URL } from "@/lib/seo";
 
 function digitsOnly(value: string): string {
   return value.replace(/\D/g, "");
@@ -131,7 +132,15 @@ export function SiteFooter() {
             {settings?.address ? (
               <li className="flex gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-gold" />
-                <span>{settings.address}</span>
+                <a
+                  href={GOOGLE_MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${settings.address} — open in Google Maps`}
+                  className="transition-colors hover:text-gold hover:underline underline-offset-2"
+                >
+                  {settings.address}
+                </a>
               </li>
             ) : null}
             {settings?.phone ? (
@@ -192,6 +201,20 @@ export function SiteFooter() {
                 />
               </a>
             ) : null}
+            <a
+              href={GOOGLE_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Zucur Mart location in Google Maps"
+              style={{ backgroundColor: "#EA4335" }}
+              className="group/social grid size-9 place-items-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+            >
+              <span className="sr-only">Google Maps</span>
+              <SocialIcon
+                path={GOOGLE_MAPS_PIN_PATH}
+                className="size-[18px] text-white transition-transform duration-200 group-hover/social:scale-110"
+              />
+            </a>
           </div>
         </div>
       </div>

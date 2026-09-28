@@ -1,4 +1,4 @@
-import { GOOGLE_BUSINESS_PROFILE, seoHead } from "@/lib/seo";
+import { GOOGLE_BUSINESS_PROFILE, GOOGLE_MAPS_PIN_PATH, GOOGLE_MAPS_URL, seoHead } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
@@ -81,7 +81,7 @@ function ContactPage() {
               />
             ) : null}
             {settings?.address ? (
-              <ContactCard icon={MapPin} label="Warehouse & office" value={settings.address} />
+              <ContactCard icon={MapPin} label="Warehouse & office" value={settings.address} href={GOOGLE_MAPS_URL} external />
             ) : null}
             {settings?.business_hours ? (
               <ContactCard icon={Clock} label="Business hours" value={settings.business_hours} />
@@ -126,6 +126,20 @@ function ContactPage() {
                   />
                 </a>
               ) : null}
+              <a
+                href={GOOGLE_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Zucur Mart location in Google Maps"
+                style={{ backgroundColor: "#EA4335" }}
+                className="group/social grid size-11 place-items-center rounded-full shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              >
+                <span className="sr-only">Google Maps</span>
+                <SocialIcon
+                  path={GOOGLE_MAPS_PIN_PATH}
+                  className="size-5 text-white transition-transform duration-200 group-hover/social:scale-110"
+                />
+              </a>
             </div>
             <p className="mt-5 text-sm text-muted-foreground">
               Find our Yogichowk, Surat store details, directions and reviews on{" "}
@@ -174,12 +188,35 @@ function ContactCard({
   label,
   value,
   href,
+  external,
 }: {
   icon: typeof Phone;
   label: string;
   value: string;
   href?: string;
+  external?: boolean;
 }) {
+  if (href && external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${label}: ${value} — open in Google Maps`}
+        className="group block rounded-lg border border-border bg-card p-5 shadow-sm transition-all duration-200 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+      >
+        <span className="grid size-10 place-items-center rounded-md bg-primary/10 text-primary">
+          <Icon className="size-5" />
+        </span>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {label}
+        </p>
+        <p className="mt-1 text-sm font-medium text-navy underline-offset-2 transition-colors group-hover:text-primary group-hover:underline">
+          {value}
+        </p>
+      </a>
+    );
+  }
   return (
     <div className="rounded-lg border border-border bg-card p-5 shadow-sm">
       <span className="grid size-10 place-items-center rounded-md bg-primary/10 text-primary">
