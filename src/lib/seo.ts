@@ -5,6 +5,7 @@
 
 export const SITE_URL = "https://zucurmart.in";
 export const SITE_NAME = "Zucur Mart";
+const DEFAULT_SOCIAL_IMAGE = `${SITE_URL}/zucurmart-footer-logo.png`;
 export const GOOGLE_BUSINESS_PROFILE = "https://share.google/DBOMKhPlebvtBCjoF";
 
 export const SOCIAL_PROFILES = [
@@ -33,7 +34,7 @@ export interface SeoInput {
 export function seoHead(input: SeoInput) {
   const url = canonicalUrl(input.path);
   const absoluteImage =
-    input.image && /^https:\/\//.test(input.image) ? input.image : undefined;
+    input.image && /^https:\/\//.test(input.image) ? input.image : DEFAULT_SOCIAL_IMAGE;
 
   const meta: Array<Record<string, string>> = [
     { title: input.title },
@@ -47,10 +48,8 @@ export function seoHead(input: SeoInput) {
     { name: "twitter:description", content: input.description },
   ];
 
-  if (absoluteImage) {
-    meta.push({ property: "og:image", content: absoluteImage });
-    meta.push({ name: "twitter:image", content: absoluteImage });
-  }
+  meta.push({ property: "og:image", content: absoluteImage });
+  meta.push({ name: "twitter:image", content: absoluteImage });
 
   if (input.noindex) meta.push({ name: "robots", content: "noindex, follow" });
 

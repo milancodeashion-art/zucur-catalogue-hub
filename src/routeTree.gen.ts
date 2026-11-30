@@ -16,6 +16,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BulkOrderInquiryRouteImport } from './routes/bulk-order-inquiry'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as SitemapCategoriesPageDotxmlRouteImport } from './routes/sitemap-categories-$page[.]xml'
+import { Route as SitemapCategoriesDotxmlRouteImport } from './routes/sitemap-categories[.]xml'
+import { Route as SitemapPagesDotxmlRouteImport } from './routes/sitemap-pages[.]xml'
+import { Route as SitemapProductsPageDotxmlRouteImport } from './routes/sitemap-products-$page[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -67,6 +71,28 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapCategoriesPageDotxmlRoute =
+  SitemapCategoriesPageDotxmlRouteImport.update({
+    id: '/sitemap-categories-$page.xml',
+    path: '/sitemap-categories-$page.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const SitemapCategoriesDotxmlRoute = SitemapCategoriesDotxmlRouteImport.update({
+  id: '/sitemap-categories.xml',
+  path: '/sitemap-categories.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapPagesDotxmlRoute = SitemapPagesDotxmlRouteImport.update({
+  id: '/sitemap-pages.xml',
+  path: '/sitemap-pages.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapProductsPageDotxmlRoute =
+  SitemapProductsPageDotxmlRouteImport.update({
+    id: '/sitemap-products-$page.xml',
+    path: '/sitemap-products-$page.xml',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -162,6 +188,10 @@ export interface FileRoutesByFullPath {
   '/bulk-order-inquiry': typeof BulkOrderInquiryRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap-categories-$page.xml': typeof SitemapCategoriesPageDotxmlRoute
+  '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
+  '/sitemap-products-$page.xml': typeof SitemapProductsPageDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -186,6 +216,10 @@ export interface FileRoutesByTo {
   '/bulk-order-inquiry': typeof BulkOrderInquiryRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap-categories-$page.xml': typeof SitemapCategoriesPageDotxmlRoute
+  '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
+  '/sitemap-products-$page.xml': typeof SitemapProductsPageDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/categories/$slug': typeof CategoriesSlugRoute
@@ -211,6 +245,10 @@ export interface FileRoutesById {
   '/bulk-order-inquiry': typeof BulkOrderInquiryRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap-categories-$page.xml': typeof SitemapCategoriesPageDotxmlRoute
+  '/sitemap-categories.xml': typeof SitemapCategoriesDotxmlRoute
+  '/sitemap-pages.xml': typeof SitemapPagesDotxmlRoute
+  '/sitemap-products-$page.xml': typeof SitemapProductsPageDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -237,6 +275,10 @@ export interface FileRouteTypes {
     | '/bulk-order-inquiry'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap-categories-$page.xml'
+    | '/sitemap-categories.xml'
+    | '/sitemap-pages.xml'
+    | '/sitemap-products-$page.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
@@ -261,6 +303,10 @@ export interface FileRouteTypes {
     | '/bulk-order-inquiry'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap-categories-$page.xml'
+    | '/sitemap-categories.xml'
+    | '/sitemap-pages.xml'
+    | '/sitemap-products-$page.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/categories/$slug'
@@ -285,6 +331,10 @@ export interface FileRouteTypes {
     | '/bulk-order-inquiry'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap-categories-$page.xml'
+    | '/sitemap-categories.xml'
+    | '/sitemap-pages.xml'
+    | '/sitemap-products-$page.xml'
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/admin'
@@ -311,6 +361,10 @@ export interface RootRouteChildren {
   BulkOrderInquiryRoute: typeof BulkOrderInquiryRoute
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  SitemapCategoriesPageDotxmlRoute: typeof SitemapCategoriesPageDotxmlRoute
+  SitemapCategoriesDotxmlRoute: typeof SitemapCategoriesDotxmlRoute
+  SitemapPagesDotxmlRoute: typeof SitemapPagesDotxmlRoute
+  SitemapProductsPageDotxmlRoute: typeof SitemapProductsPageDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   CategoriesSlugRoute: typeof CategoriesSlugRoute
@@ -369,6 +423,34 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-categories-$page.xml': {
+      id: '/sitemap-categories-$page.xml'
+      path: '/sitemap-categories-$page.xml'
+      fullPath: '/sitemap-categories-$page.xml'
+      preLoaderRoute: typeof SitemapCategoriesPageDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-categories.xml': {
+      id: '/sitemap-categories.xml'
+      path: '/sitemap-categories.xml'
+      fullPath: '/sitemap-categories.xml'
+      preLoaderRoute: typeof SitemapCategoriesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-pages.xml': {
+      id: '/sitemap-pages.xml'
+      path: '/sitemap-pages.xml'
+      fullPath: '/sitemap-pages.xml'
+      preLoaderRoute: typeof SitemapPagesDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap-products-$page.xml': {
+      id: '/sitemap-products-$page.xml'
+      path: '/sitemap-products-$page.xml'
+      fullPath: '/sitemap-products-$page.xml'
+      preLoaderRoute: typeof SitemapProductsPageDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -530,6 +612,10 @@ const rootRouteChildren: RootRouteChildren = {
   BulkOrderInquiryRoute: BulkOrderInquiryRoute,
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  SitemapCategoriesPageDotxmlRoute: SitemapCategoriesPageDotxmlRoute,
+  SitemapCategoriesDotxmlRoute: SitemapCategoriesDotxmlRoute,
+  SitemapPagesDotxmlRoute: SitemapPagesDotxmlRoute,
+  SitemapProductsPageDotxmlRoute: SitemapProductsPageDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   CategoriesSlugRoute: CategoriesSlugRoute,
