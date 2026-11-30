@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import type { MouseEvent } from "react";
+import { Link, useMatch, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
 
@@ -10,14 +11,38 @@ import { PriceTag } from "./PriceTag";
 import { WhatsappEnquiryButton } from "./WhatsappEnquiryButton";
 
 export function ProductCard({ product }: { product: Product }) {
+  const router = useRouter();
+  const isDetailRoute = Boolean(useMatch({ from: "/products/$slug", shouldThrow: false }));
   const { data: settings } = useQuery(settingsQuery);
   const image = productImage(product);
+
+  function handleOpenProduct(event: MouseEvent<HTMLAnchorElement>) {
+    if (
+      isDetailRoute ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    void router.navigate({
+      to: ".",
+      search: (prev: Record<string, unknown>) => ({ ...prev, p: product.slug }),
+      mask: { to: "/products/$slug", params: { slug: product.slug } },
+      resetScroll: false,
+    } as never);
+  }
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
       <Link
         to="/products/$slug"
         params={{ slug: product.slug }}
+        onClick={handleOpenProduct}
         className="relative block aspect-4/3 overflow-hidden bg-secondary"
       >
         {image ? (
@@ -46,6 +71,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link
           to="/products/$slug"
           params={{ slug: product.slug }}
+          onClick={handleOpenProduct}
           className="font-display text-sm font-bold leading-snug text-navy hover:text-primary sm:text-base"
         >
           {product.name}

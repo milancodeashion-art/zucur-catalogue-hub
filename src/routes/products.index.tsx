@@ -17,19 +17,45 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { PageHeader, SiteLayout } from "@/components/site/SiteLayout";
 import { categoriesQuery, productsQuery } from "@/lib/catalog";
 
+type SortKey = "newest" | "price-asc" | "price-desc" | "name";
+type AvailabilityFilter = "all" | "available" | "stock_out";
+
 interface ProductSearch {
   q?: string;
   category?: string;
+  availability?: "available" | "stock_out";
+  sort?: Exclude<SortKey, "newest">;
+  p?: string;
 }
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search: Record<string, unknown>): ProductSearch => {
-    const q = typeof search['q'] === "string" && search['q'].trim() ? search['q'].trim().slice(0, 80) : undefined;
+    const q = typeof search["q"] === "string" && search["q"].trim() ? search["q"].trim().slice(0, 80) : undefined;
     const category =
-      typeof search['category'] === "string" && search['category'].trim()
-        ? search['category'].trim().slice(0, 80)
+      typeof search["category"] === "string" && search["category"].trim()
+        ? search["category"].trim().slice(0, 80)
         : undefined;
-    return { ...(q ? { q } : {}), ...(category ? { category } : {}) };
+    const availability =
+      search["availability"] === "available" || search["availability"] === "stock_out"
+        ? search["availability"]
+        : undefined;
+    const sort =
+      search["sort"] === "price-asc" ||
+      search["sort"] === "price-desc" ||
+      search["sort"] === "name"
+        ? search["sort"]
+        : undefined;
+    const p =
+      typeof search["p"] === "string" && search["p"].trim()
+        ? search["p"].trim().slice(0, 120)
+        : undefined;
+    return {
+      ...(q ? { q } : {}),
+      ...(category ? { category } : {}),
+      ...(availability ? { availability } : {}),
+      ...(sort ? { sort } : {}),
+      ...(p ? { p } : {}),
+    };
   },
   staticData: { sitemap: true },
   loader: async ({ context }) => {
@@ -46,20 +72,18 @@ export const Route = createFileRoute("/products/")({
   component: ProductsPage,
 });
 
-type SortKey = "newest" | "price-asc" | "price-desc" | "name";
-
 function ProductsPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: products = [], isLoading } = useQuery(productsQuery);
   const { data: categories = [] } = useQuery(categoriesQuery);
 
-  const [term, setTerm] = useState(search['q'] ?? "");
-  const [availability, setAvailability] = useState<"all" | "available" | "stock_out">("all");
-  const [sort, setSort] = useState<SortKey>("newest");
+  const [term, setTerm] = useState(search["q"] ?? "");
 
-  const activeQuery = (search['q'] ?? "").toLowerCase();
-  const activeCategory = search['category'] ?? "all";
+  const activeQuery = (search["q"] ?? "").toLowerCase();
+  const activeCategory = search["category"] ?? "all";
+  const availability: AvailabilityFilter = search["availability"] ?? "all";
+  const sort: SortKey = search["sort"] ?? "newest";
 
   const results = useMemo(() => {
     let list = products.filter((product) => {
@@ -87,23 +111,29 @@ function ProductsPage() {
     return list;
   }, [products, categories, activeCategory, activeQuery, availability, sort]);
 
-  function applySearch(event: React.FormEvent) {
-    event.preventDefault();
+  function updateSearch(patch: Partial<{ q: string; category: string; availability: AvailabilityFilter; sort: SortKey }>) {
+    const nextQ = patch.q !== undefined ? patch.q : (search["q"] ?? "");
+    const nextCategory = patch.category !== undefined ? patch.category : activeCategory;
+    const nextAvailability = patch.availability !== undefined ? patch.availability : availability;
+    const nextSort = patch.sort !== undefined ? patch.sort : sort;
+
     void navigate({
       search: {
-        ...(term.trim() ? { q: term.trim() } : {}),
-        ...(activeCategory !== "all" ? { category: activeCategory } : {}),
+        ...(nextQ ? { q: nextQ } : {}),
+        ...(nextCategory !== "all" ? { category: nextCategory } : {}),
+        ...(nextAvailability !== "all" ? { availability: nextAvailability } : {}),
+        ...(nextSort !== "newest" ? { sort: nextSort } : {}),
       },
     });
   }
 
+  function applySearch(event: React.FormEvent) {
+    event.preventDefault();
+    updateSearch({ q: term.trim() });
+  }
+
   function setCategory(value: string) {
-    void navigate({
-      search: {
-        ...(search['q'] ? { q: search['q'] } : {}),
-        ...(value !== "all" ? { category: value } : {}),
-      },
-    });
+    updateSearch({ category: value });
   }
 
   return (
@@ -146,7 +176,7 @@ function ProductsPage() {
             <div className="lg:col-span-2">
               <Select
                 value={availability}
-                onValueChange={(value) => setAvailability(value as typeof availability)}
+                onValueChange={(value) => updateSearch({ availability: value as AvailabilityFilter })}
               >
                 <SelectTrigger aria-label="Filter by availability">
                   <SelectValue />
@@ -159,7 +189,7 @@ function ProductsPage() {
               </Select>
             </div>
             <div className="lg:col-span-2">
-              <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
+              <Select value={sort} onValueChange={(value) => updateSearch({ sort: value as SortKey })}>
                 <SelectTrigger aria-label="Sort products">
                   <SelectValue />
                 </SelectTrigger>
@@ -172,17 +202,15 @@ function ProductsPage() {
               </Select>
             </div>
           </div>
-          {search['q'] ? (
+          {search["q"] ? (
             <p className="mt-3 text-xs text-muted-foreground">
-              Showing results for “{search['q']}” ·{" "}
+              Showing results for “{search["q"]}” ·{" "}
               <Button
                 variant="link"
                 className="h-auto p-0 text-xs"
                 onClick={() => {
                   setTerm("");
-                  void navigate({
-                    search: activeCategory !== "all" ? { category: activeCategory } : {},
-                  });
+                  updateSearch({ q: "" });
                 }}
               >
                 clear search

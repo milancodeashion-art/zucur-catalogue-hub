@@ -1,17 +1,21 @@
 import type { ReactNode } from "react";
 
 import { FloatingSocialBar } from "./FloatingSocialBar";
+import { ProductPreviewOverlay } from "./ProductPreviewOverlay";
+import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { VisitorGate } from "./VisitorGate";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <ProductPreviewOverlay />
       <VisitorGate />
+      <PwaInstallPrompt />
       <FloatingSocialBar />
     </div>
   );

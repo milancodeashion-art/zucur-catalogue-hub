@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { VisitorProvider } from "@/lib/visitor";
 import { supabase } from "@/integrations/supabase/client";
 import { GOOGLE_BUSINESS_PROFILE, SITE_URL, SOCIAL_PROFILES } from "@/lib/seo";
+import { initPwaSupport } from "@/lib/pwa";
 
 const BUSINESS_SCHEMA = {
   "@context": "https://schema.org",
@@ -153,6 +154,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "geo.placename", content: "Surat" },
       { property: "og:site_name", content: "Zucur Mart" },
       { property: "og:locale", content: "en_IN" },
+      { name: "theme-color", content: "#0f2442" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -163,6 +165,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -190,6 +193,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  useEffect(() => {
+    initPwaSupport();
+  }, []);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {

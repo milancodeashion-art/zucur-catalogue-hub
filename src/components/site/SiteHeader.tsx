@@ -1,10 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Menu, Search, Phone, X } from "lucide-react";
+import { ChevronRight, Menu, Phone, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { settingsQuery } from "@/lib/catalog";
 
 const NAV = [
@@ -93,48 +101,92 @@ export function SiteHeader() {
           </div>
         </form>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="ml-auto lg:hidden"
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle menu"
-        >
-          {open ? <Menu className="size-5" /> : <Menu className="size-5" />}
-        </Button>
-      </div>
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ml-auto lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="size-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent
+            side="right"
+            className="flex w-[85vw] max-w-xs flex-col gap-0 bg-card p-0"
+          >
+            <SheetHeader className="border-b border-border px-4 py-3.5 text-left">
+              <div className="flex items-center gap-2.5 pr-6">
+                <img
+                  src="/favicon.ico"
+                  alt="ZUCUR MART logo"
+                  className="h-9 w-auto object-contain"
+                />
+                <div className="min-w-0 leading-none">
+                  <SheetTitle className="font-display text-base font-extrabold tracking-tight text-navy">
+                    ZUCUR MART
+                  </SheetTitle>
+                  <SheetDescription className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em]">
+                    B2B Wholesale
+                  </SheetDescription>
+                </div>
+              </div>
+            </SheetHeader>
 
-      {open ? (
-        <div className="border-t border-border bg-card px-4 pb-4 lg:hidden">
-          <form onSubmit={submitSearch} className="pt-3">
-            <div className="relative">
-              <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-                placeholder="Search products or SKU"
-                className="h-9 pl-8"
-                aria-label="Search products"
-              />
+            <div className="border-b border-border px-4 py-3">
+              <form onSubmit={submitSearch}>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={term}
+                    onChange={(e) => setTerm(e.target.value)}
+                    placeholder="Search products or SKU"
+                    className="h-10 pl-9 text-base sm:text-sm"
+                    aria-label="Search products"
+                  />
+                </div>
+              </form>
             </div>
-          </form>
-          <nav className="mt-3 grid gap-1">
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <Button variant="ghost" className="mt-1 w-full" onClick={() => setOpen(false)}>
-            <X className="size-4" /> Close
-          </Button>
-        </div>
-      ) : null}
+
+            <nav aria-label="Mobile navigation" className="flex-1 overflow-y-auto px-3 py-3">
+              <div className="grid gap-1">
+                {NAV.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    activeOptions={{ exact: item.to === "/" }}
+                    activeProps={{ className: "bg-secondary text-primary font-semibold" }}
+                    className="flex min-h-[44px] items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-secondary hover:text-primary active:bg-secondary"
+                  >
+                    <span>{item.label}</span>
+                    <ChevronRight className="size-4 text-muted-foreground/60" />
+                  </Link>
+                ))}
+              </div>
+            </nav>
+
+            <div className="border-t border-border bg-muted/40 px-4 py-3.5 text-xs text-muted-foreground">
+              {settings?.phone ? (
+                <a
+                  href={`tel:${settings.phone}`}
+                  className="flex min-h-[40px] items-center gap-2 font-medium text-navy hover:text-primary"
+                >
+                  <Phone className="size-3.5 shrink-0 text-primary" />
+                  <span>{settings.phone}</span>
+                </a>
+              ) : null}
+              {settings?.business_hours ? (
+                <p className="mt-1 text-[11px] text-muted-foreground">{settings.business_hours}</p>
+              ) : null}
+              <p className="mt-2 text-[11px] text-muted-foreground/80">
+                Wholesale only · GST invoicing
+              </p>
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
     </header>
   );
 }

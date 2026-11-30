@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () =>
     seoHead({
-      title: "Zucur Mart | B2B Wholesale Supplier in Surat, Gujarat",
+      title: "Zucur Mart - B2B Wholesale Supplier in Surat, Gujarat",
       description:
         "Zucur Mart is a B2B wholesale supplier in Surat offering bulk products, household essentials, bathroom, kitchen, cleaning, tools, hardware, bags, home decor and more for retailers, distributors and businesses.",
       path: "/",
@@ -96,17 +96,21 @@ function HomePage() {
               decor, stationery and packaging at bulk rates. Browse the catalogue, check MOQ, and
               send your requirement in one tap.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+            <div className="mt-7 grid grid-cols-2 items-stretch gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-10 w-full border border-transparent px-3 text-xs sm:w-auto sm:px-8 sm:text-sm"
+              >
                 <Link to="/products">
-                  Browse Catalogue <ArrowRight className="size-4" />
+                  Browse Catalogue <ArrowRight className="size-3.5 sm:size-4" />
                 </Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-gold/60 bg-transparent text-gold hover:bg-gold hover:text-gold-foreground"
+                className="h-10 w-full border-gold/60 bg-transparent px-3 text-xs text-gold hover:bg-gold hover:text-gold-foreground sm:w-auto sm:px-8 sm:text-sm"
               >
                 <Link to="/bulk-order-inquiry">Bulk Order Inquiry</Link>
               </Button>
@@ -161,43 +165,6 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14">
-        <SectionHeading
-          eyebrow="Shop by category"
-          title="Featured wholesale categories"
-          action={{ to: "/categories", label: "All categories" }}
-        />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories
-            .filter((category) => category.featured)
-            .map((category) => (
-            <Link
-              key={category.id}
-              to="/categories/$slug"
-              params={{ slug: category.slug }}
-              className="group flex gap-4 rounded-lg border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md"
-            >
-              {category.image ? (
-                <img
-                  src={imageSrc(category.image) ?? ""}
-                  alt={category.name}
-                  loading="lazy"
-                  className="size-20 shrink-0 rounded-md object-cover"
-                />
-              ) : null}
-              <span className="min-w-0">
-                <span className="block font-display text-base font-bold text-navy group-hover:text-primary">
-                  {category.name}
-                </span>
-                <span className="mt-1 line-clamp-3 block text-xs leading-relaxed text-muted-foreground">
-                  {category.description}
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <section className="bg-card py-14">
         <div className="mx-auto max-w-7xl px-4">
           <SectionHeading
@@ -213,19 +180,25 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:py-14">
         <SectionHeading eyebrow="Why ZUCUR MART" title="Built for wholesale buyers" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {BENEFITS.map((benefit) => (
             <div
               key={benefit.title}
-              className="rounded-lg border border-border bg-card p-5 shadow-sm"
+              className="rounded-lg border border-border bg-card p-4 shadow-sm sm:p-5"
             >
-              <span className="grid size-10 place-items-center rounded-md bg-primary/10 text-primary">
-                <benefit.icon className="size-5" />
-              </span>
-              <h3 className="mt-4 font-display text-base font-bold text-navy">{benefit.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{benefit.text}</p>
+              <div className="flex items-center gap-3 sm:block">
+                <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                  <benefit.icon className="size-5" />
+                </span>
+                <h3 className="font-display text-base font-bold text-navy sm:mt-4">
+                  {benefit.title}
+                </h3>
+              </div>
+              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground sm:mt-1.5">
+                {benefit.text}
+              </p>
             </div>
           ))}
         </div>
@@ -246,11 +219,15 @@ function HomePage() {
                 pricing and dispatch timelines within one working day.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg">
+            <div className="flex items-center gap-2 sm:flex-wrap sm:gap-3 lg:shrink-0">
+              <Button asChild size="lg" className="h-10 shrink-0 px-3 text-xs sm:px-8 sm:text-sm">
                 <Link to="/bulk-order-inquiry">Start Bulk Inquiry</Link>
               </Button>
-              <WhatsappEnquiryButton size="lg" label="Enquire on WhatsApp" />
+              <WhatsappEnquiryButton
+                size="lg"
+                label="Enquire on WhatsApp"
+                className="h-10 flex-1 gap-1.5 px-2.5 text-xs sm:flex-none sm:gap-2 sm:px-8 sm:text-sm"
+              />
             </div>
           </div>
         </div>
@@ -333,11 +310,17 @@ function HomePage() {
               </li>
             ) : null}
           </ul>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild>
+          <div className="mt-6 flex items-center gap-2 sm:flex-wrap sm:gap-3">
+            <Button
+              asChild
+              className="h-9 shrink-0 border border-transparent px-2.5 text-xs sm:px-4 sm:text-sm"
+            >
               <Link to="/contact">Contact page</Link>
             </Button>
-            <WhatsappEnquiryButton variant="outline" />
+            <WhatsappEnquiryButton
+              variant="outline"
+              className="h-9 flex-1 gap-1.5 px-2.5 text-xs sm:flex-none sm:gap-2 sm:px-4 sm:text-sm"
+            />
           </div>
         </div>
       </section>
