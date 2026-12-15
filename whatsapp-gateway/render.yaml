@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: zucur-whatsapp-gateway
+    runtime: node
+    plan: free
+    rootDir: whatsapp-gateway
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GATEWAY_SECRET
+        sync: false
+      - key: WORKER_URL
+        sync: false
