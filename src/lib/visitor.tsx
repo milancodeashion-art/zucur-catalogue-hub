@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { registerVisitorFn } from "@/lib/catalog.functions";
 
 export interface VisitorRecord {
   id: string;
@@ -39,26 +39,29 @@ export function VisitorProvider({ children }: { children: ReactNode }) {
     setVisitor(stored);
     setReady(true);
     if (stored) {
-      void supabase.rpc("register_visitor", {
-        _name: stored.name,
-        _phone: stored.phone,
-        _visitor_id: stored.id,
-        ...(stored.email ? { _email: stored.email } : {}),
-      });
+      void registerVisitorFn({
+        data: {
+          name: stored.name,
+          phone: stored.phone,
+          visitorId: stored.id,
+          ...(stored.email ? { email: stored.email } : {}),
+        },
+      }).catch(() => {});
     }
   }, []);
 
   const register = useCallback(
     async (input: { name: string; phone: string; email?: string }) => {
       const email = input.email?.trim() ? input.email.trim() : null;
-      const { data, error } = await supabase.rpc("register_visitor", {
-        _name: input.name.trim(),
-        _phone: input.phone.trim(),
-        ...(email ? { _email: email } : {}),
+      const id = await registerVisitorFn({
+        data: {
+          name: input.name.trim(),
+          phone: input.phone.trim(),
+          ...(email ? { email } : {}),
+        },
       });
-      if (error) throw error;
       const record: VisitorRecord = {
-        id: data as unknown as string,
+        id,
         name: input.name.trim(),
         phone: input.phone.trim(),
         email,

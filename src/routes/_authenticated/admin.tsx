@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
 import {
@@ -7,14 +8,16 @@ import {
   LogOut,
   MessageCircle,
   Package,
+  QrCode,
   Settings,
   Tags,
   Users,
 } from "lucide-react";
 
+import { WhatsappConnectDrawer } from "@/components/admin/WhatsappConnectDrawer";
 import { Button } from "@/components/ui/button";
 import zucurLogo from "@/assets/zucur_logo.png";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch, type AuthUser } from "@/lib/api";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -36,20 +39,20 @@ const NAV = [
 function AdminLayout() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [waOpen, setWaOpen] = useState(false);
 
   const { data: isAdmin, isLoading } = useQuery({
     queryKey: ["is-admin"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("claim_admin");
-      if (error) throw error;
-      return data === true;
+      const { user } = await apiFetch<{ user: AuthUser | null }>("/api/auth/session");
+      return Boolean(user?.isAdmin);
     },
   });
 
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     void navigate({ to: "/auth", replace: true });
   }
 
@@ -93,6 +96,15 @@ function AdminLayout() {
             <span className="font-display text-sm font-extrabold">ZUCUR MART Admin</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setWaOpen(true)}
+              className="border-white/25 bg-white/10 text-navy-foreground hover:bg-white/20"
+            >
+              <QrCode className="size-4" />
+              WhatsApp Connect
+            </Button>
             <Button asChild variant="ghost" size="sm" className="text-navy-foreground hover:bg-white/10">
               <Link to="/">View site</Link>
             </Button>
@@ -123,6 +135,7 @@ function AdminLayout() {
           <Outlet />
         </main>
       </div>
+      <WhatsappConnectDrawer open={waOpen} onOpenChange={setWaOpen} />
     </div>
   );
 }

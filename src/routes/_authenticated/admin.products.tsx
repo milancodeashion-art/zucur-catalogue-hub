@@ -18,7 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import type { Product } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_authenticated/admin/products")({
   staticData: { sitemap: false },
@@ -67,9 +68,6 @@ function slugify(value: string) {
     .replace(/^-|-$/g, "");
 }
 
-const SELECT =
-  "id, name, slug, sku, category_id, description, specifications, price, discounted_price, moq, stock_status, featured, active, created_at, category:categories(name), product_images(image_url, display_order)";
-
 function AdminProducts() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -90,12 +88,10 @@ function AdminProducts() {
   const categories = useQuery({
     queryKey: ["admin-categories-list"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("categories")
-        .select("id, name")
-        .order("display_order");
-      if (error) throw error;
-      return data;
+      const res = await apiFetch<{ rows: Array<{ id: string; name: string }> }>(
+        "/api/admin/categories?all=1",
+      );
+      return res.rows;
     },
   });
 
@@ -103,30 +99,14 @@ function AdminProducts() {
 
   const products = useQuery({
     queryKey: ["admin-products", search, stock, page],
-    queryFn: async () => {
-      let query = supabase.from("products").select(SELECT, { count: "exact" });
-      if (stock !== "all") query = query.eq("stock_status", stock);
-      if (search) {
-        const like = `%${search.replace(/[,()]/g, " ")}%`;
-        const parts = [`name.ilike.${like}`, `sku.ilike.${like}`, `description.ilike.${like}`];
-        const numeric = Number(search);
-        if (search !== "" && Number.isFinite(numeric)) {
-          parts.push(`price.eq.${numeric}`, `discounted_price.eq.${numeric}`);
-        }
-        const matchedCategories = categoryList
-          .filter((c) => c.name.toLowerCase().includes(search.toLowerCase()))
-          .map((c) => c.id);
-        if (matchedCategories.length) {
-          parts.push(`category_id.in.(${matchedCategories.join(",")})`);
-        }
-        query = query.or(parts.join(","));
-      }
-      const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await query
-        .order("created_at", { ascending: false })
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
+    queryFn: () => {
+      const params = new URLSearchParams({
+        page: String(page),
+        pageSize: String(PAGE_SIZE),
+        stock,
+      });
+      if (search) params.set("search", search);
+      return apiFetch<{ rows: Product[]; count: number }>(`/api/admin/products?${params}`);
     },
   });
 
@@ -136,6 +116,7 @@ function AdminProducts() {
       const discounted =
         input.discounted_price.trim() === "" ? null : Number(input.discounted_price);
       const payload = {
+        id: input.id,
         name: input.name.trim(),
         slug: input.slug.trim() || slugify(input.name),
         sku: input.sku.trim(),
@@ -148,35 +129,32 @@ function AdminProducts() {
         stock_status: input.stock_status,
         featured: input.featured,
         active: input.active,
+        images: input.images,
       };
-      let productId = input.id;
-      if (productId) {
-        const { error } = await supabase.from("products").update(payload).eq("id", productId);
-        if (error) throw error;
-      } else {
-        const { data, error } = await supabase
-          .from("products")
-          .insert(payload)
-          .select("id")
-          .single();
-        if (error) throw error;
-        productId = data.id;
-      }
-
-      await supabase.from("product_images").delete().eq("product_id", productId);
-      if (input.images.length) {
-        const { error } = await supabase.from("product_images").insert(
-          input.images.map((image_url, index) => ({
-            product_id: productId!,
-            image_url,
-            display_order: index,
-          })),
-        );
-        if (error) throw error;
-      }
+      return apiFetch<{ id: string; notifiedCount?: number; queuedRemaining?: number }>(
+        "/api/admin/products",
+        {
+          method: input.id ? "PUT" : "POST",
+          body: JSON.stringify(payload),
+        },
+      );
     },
-    onSuccess: () => {
-      toast.success("Product saved");
+    onSuccess: (res) => {
+      const sent = res?.notifiedCount ?? 0;
+      const queued = res?.queuedRemaining ?? 0;
+      if (sent > 0 && queued > 0) {
+        toast.success(
+          `Product saved · Sent ${sent} back-in-stock alert(s); ${queued} queued for batch sending`,
+        );
+      } else if (sent > 0) {
+        toast.success(`Product saved · Back-in-stock WhatsApp alert sent to ${sent} customer(s)`);
+      } else if (queued > 0) {
+        toast.success(
+          `Product saved · ${queued} back-in-stock alert(s) queued for safe batch sending`,
+        );
+      } else {
+        toast.success("Product saved");
+      }
       setDraft(null);
       void queryClient.invalidateQueries({ queryKey: ["admin-products"] });
       void queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -187,8 +165,7 @@ function AdminProducts() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("products").delete().eq("id", id);
-      if (error) throw error;
+      await apiFetch(`/api/admin/products?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     },
     onSuccess: () => {
       toast.success("Product deleted");

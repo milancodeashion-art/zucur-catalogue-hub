@@ -35,6 +35,21 @@ import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedAdminVisitorsRouteImport } from './routes/_authenticated/admin.visitors'
 import { Route as AuthenticatedAdminWhatsappRouteImport } from './routes/_authenticated/admin.whatsapp'
+import { Route as ApiAdminBannersRouteImport } from './routes/api/admin/banners'
+import { Route as ApiAdminCategoriesRouteImport } from './routes/api/admin/categories'
+import { Route as ApiAdminDashboardRouteImport } from './routes/api/admin/dashboard'
+import { Route as ApiAdminInquiriesRouteImport } from './routes/api/admin/inquiries'
+import { Route as ApiAdminProductsRouteImport } from './routes/api/admin/products'
+import { Route as ApiAdminSettingsRouteImport } from './routes/api/admin/settings'
+import { Route as ApiAdminUploadRouteImport } from './routes/api/admin/upload'
+import { Route as ApiAdminVisitorsRouteImport } from './routes/api/admin/visitors'
+import { Route as ApiAdminWhatsappRouteImport } from './routes/api/admin/whatsapp'
+import { Route as ApiAdminWhatsappGatewayRouteImport } from './routes/api/admin/whatsapp-gateway'
+import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as ApiAuthSessionRouteImport } from './routes/api/auth/session'
+import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
+import { Route as ApiWhatsappSessionRouteImport } from './routes/api/whatsapp/session'
 import { Route as ApiPublicImagesSplatRouteImport } from './routes/api/public/images/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -175,6 +190,81 @@ const AuthenticatedAdminWhatsappRoute =
     path: '/whatsapp',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiAdminBannersRoute = ApiAdminBannersRouteImport.update({
+  id: '/api/admin/banners',
+  path: '/api/admin/banners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCategoriesRoute = ApiAdminCategoriesRouteImport.update({
+  id: '/api/admin/categories',
+  path: '/api/admin/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminDashboardRoute = ApiAdminDashboardRouteImport.update({
+  id: '/api/admin/dashboard',
+  path: '/api/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminInquiriesRoute = ApiAdminInquiriesRouteImport.update({
+  id: '/api/admin/inquiries',
+  path: '/api/admin/inquiries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminProductsRoute = ApiAdminProductsRouteImport.update({
+  id: '/api/admin/products',
+  path: '/api/admin/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSettingsRoute = ApiAdminSettingsRouteImport.update({
+  id: '/api/admin/settings',
+  path: '/api/admin/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
+  id: '/api/admin/upload',
+  path: '/api/admin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminVisitorsRoute = ApiAdminVisitorsRouteImport.update({
+  id: '/api/admin/visitors',
+  path: '/api/admin/visitors',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminWhatsappRoute = ApiAdminWhatsappRouteImport.update({
+  id: '/api/admin/whatsapp',
+  path: '/api/admin/whatsapp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminWhatsappGatewayRoute = ApiAdminWhatsappGatewayRouteImport.update({
+  id: '/api/admin/whatsapp-gateway',
+  path: '/api/admin/whatsapp-gateway',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
+  id: '/api/auth/login',
+  path: '/api/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSessionRoute = ApiAuthSessionRouteImport.update({
+  id: '/api/auth/session',
+  path: '/api/auth/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSignupRoute = ApiAuthSignupRouteImport.update({
+  id: '/api/auth/signup',
+  path: '/api/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWhatsappSessionRoute = ApiWhatsappSessionRouteImport.update({
+  id: '/api/whatsapp/session',
+  path: '/api/whatsapp/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicImagesSplatRoute = ApiPublicImagesSplatRouteImport.update({
   id: '/api/public/images/$',
   path: '/api/public/images/$',
@@ -206,6 +296,21 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/visitors': typeof AuthenticatedAdminVisitorsRoute
   '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
+  '/api/admin/banners': typeof ApiAdminBannersRoute
+  '/api/admin/categories': typeof ApiAdminCategoriesRoute
+  '/api/admin/dashboard': typeof ApiAdminDashboardRoute
+  '/api/admin/inquiries': typeof ApiAdminInquiriesRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/admin/visitors': typeof ApiAdminVisitorsRoute
+  '/api/admin/whatsapp': typeof ApiAdminWhatsappRoute
+  '/api/admin/whatsapp-gateway': typeof ApiAdminWhatsappGatewayRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/whatsapp/session': typeof ApiWhatsappSessionRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/images/$': typeof ApiPublicImagesSplatRoute
 }
@@ -233,6 +338,21 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/admin/visitors': typeof AuthenticatedAdminVisitorsRoute
   '/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
+  '/api/admin/banners': typeof ApiAdminBannersRoute
+  '/api/admin/categories': typeof ApiAdminCategoriesRoute
+  '/api/admin/dashboard': typeof ApiAdminDashboardRoute
+  '/api/admin/inquiries': typeof ApiAdminInquiriesRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/admin/visitors': typeof ApiAdminVisitorsRoute
+  '/api/admin/whatsapp': typeof ApiAdminWhatsappRoute
+  '/api/admin/whatsapp-gateway': typeof ApiAdminWhatsappGatewayRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/whatsapp/session': typeof ApiWhatsappSessionRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/api/public/images/$': typeof ApiPublicImagesSplatRoute
 }
@@ -263,6 +383,21 @@ export interface FileRoutesById {
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
   '/_authenticated/admin/visitors': typeof AuthenticatedAdminVisitorsRoute
   '/_authenticated/admin/whatsapp': typeof AuthenticatedAdminWhatsappRoute
+  '/api/admin/banners': typeof ApiAdminBannersRoute
+  '/api/admin/categories': typeof ApiAdminCategoriesRoute
+  '/api/admin/dashboard': typeof ApiAdminDashboardRoute
+  '/api/admin/inquiries': typeof ApiAdminInquiriesRoute
+  '/api/admin/products': typeof ApiAdminProductsRoute
+  '/api/admin/settings': typeof ApiAdminSettingsRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
+  '/api/admin/visitors': typeof ApiAdminVisitorsRoute
+  '/api/admin/whatsapp': typeof ApiAdminWhatsappRoute
+  '/api/admin/whatsapp-gateway': typeof ApiAdminWhatsappGatewayRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/session': typeof ApiAuthSessionRoute
+  '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/whatsapp/session': typeof ApiWhatsappSessionRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/api/public/images/$': typeof ApiPublicImagesSplatRoute
 }
@@ -293,6 +428,21 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/visitors'
     | '/admin/whatsapp'
+    | '/api/admin/banners'
+    | '/api/admin/categories'
+    | '/api/admin/dashboard'
+    | '/api/admin/inquiries'
+    | '/api/admin/products'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
+    | '/api/admin/visitors'
+    | '/api/admin/whatsapp'
+    | '/api/admin/whatsapp-gateway'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/auth/signup'
+    | '/api/whatsapp/session'
     | '/admin/'
     | '/api/public/images/$'
   fileRoutesByTo: FileRoutesByTo
@@ -320,6 +470,21 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/visitors'
     | '/admin/whatsapp'
+    | '/api/admin/banners'
+    | '/api/admin/categories'
+    | '/api/admin/dashboard'
+    | '/api/admin/inquiries'
+    | '/api/admin/products'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
+    | '/api/admin/visitors'
+    | '/api/admin/whatsapp'
+    | '/api/admin/whatsapp-gateway'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/auth/signup'
+    | '/api/whatsapp/session'
     | '/admin'
     | '/api/public/images/$'
   id:
@@ -349,6 +514,21 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/settings'
     | '/_authenticated/admin/visitors'
     | '/_authenticated/admin/whatsapp'
+    | '/api/admin/banners'
+    | '/api/admin/categories'
+    | '/api/admin/dashboard'
+    | '/api/admin/inquiries'
+    | '/api/admin/products'
+    | '/api/admin/settings'
+    | '/api/admin/upload'
+    | '/api/admin/visitors'
+    | '/api/admin/whatsapp'
+    | '/api/admin/whatsapp-gateway'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/session'
+    | '/api/auth/signup'
+    | '/api/whatsapp/session'
     | '/_authenticated/admin/'
     | '/api/public/images/$'
   fileRoutesById: FileRoutesById
@@ -371,6 +551,21 @@ export interface RootRouteChildren {
   ProductsSlugRoute: typeof ProductsSlugRoute
   CategoriesIndexRoute: typeof CategoriesIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
+  ApiAdminBannersRoute: typeof ApiAdminBannersRoute
+  ApiAdminCategoriesRoute: typeof ApiAdminCategoriesRoute
+  ApiAdminDashboardRoute: typeof ApiAdminDashboardRoute
+  ApiAdminInquiriesRoute: typeof ApiAdminInquiriesRoute
+  ApiAdminProductsRoute: typeof ApiAdminProductsRoute
+  ApiAdminSettingsRoute: typeof ApiAdminSettingsRoute
+  ApiAdminUploadRoute: typeof ApiAdminUploadRoute
+  ApiAdminVisitorsRoute: typeof ApiAdminVisitorsRoute
+  ApiAdminWhatsappRoute: typeof ApiAdminWhatsappRoute
+  ApiAdminWhatsappGatewayRoute: typeof ApiAdminWhatsappGatewayRoute
+  ApiAuthLoginRoute: typeof ApiAuthLoginRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthSessionRoute: typeof ApiAuthSessionRoute
+  ApiAuthSignupRoute: typeof ApiAuthSignupRoute
+  ApiWhatsappSessionRoute: typeof ApiWhatsappSessionRoute
   ApiPublicImagesSplatRoute: typeof ApiPublicImagesSplatRoute
 }
 
@@ -558,6 +753,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminWhatsappRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/admin/banners': {
+      id: '/api/admin/banners'
+      path: '/api/admin/banners'
+      fullPath: '/api/admin/banners'
+      preLoaderRoute: typeof ApiAdminBannersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/categories': {
+      id: '/api/admin/categories'
+      path: '/api/admin/categories'
+      fullPath: '/api/admin/categories'
+      preLoaderRoute: typeof ApiAdminCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/dashboard': {
+      id: '/api/admin/dashboard'
+      path: '/api/admin/dashboard'
+      fullPath: '/api/admin/dashboard'
+      preLoaderRoute: typeof ApiAdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/inquiries': {
+      id: '/api/admin/inquiries'
+      path: '/api/admin/inquiries'
+      fullPath: '/api/admin/inquiries'
+      preLoaderRoute: typeof ApiAdminInquiriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/products': {
+      id: '/api/admin/products'
+      path: '/api/admin/products'
+      fullPath: '/api/admin/products'
+      preLoaderRoute: typeof ApiAdminProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/settings': {
+      id: '/api/admin/settings'
+      path: '/api/admin/settings'
+      fullPath: '/api/admin/settings'
+      preLoaderRoute: typeof ApiAdminSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/upload': {
+      id: '/api/admin/upload'
+      path: '/api/admin/upload'
+      fullPath: '/api/admin/upload'
+      preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/visitors': {
+      id: '/api/admin/visitors'
+      path: '/api/admin/visitors'
+      fullPath: '/api/admin/visitors'
+      preLoaderRoute: typeof ApiAdminVisitorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/whatsapp': {
+      id: '/api/admin/whatsapp'
+      path: '/api/admin/whatsapp'
+      fullPath: '/api/admin/whatsapp'
+      preLoaderRoute: typeof ApiAdminWhatsappRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/whatsapp-gateway': {
+      id: '/api/admin/whatsapp-gateway'
+      path: '/api/admin/whatsapp-gateway'
+      fullPath: '/api/admin/whatsapp-gateway'
+      preLoaderRoute: typeof ApiAdminWhatsappGatewayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/login': {
+      id: '/api/auth/login'
+      path: '/api/auth/login'
+      fullPath: '/api/auth/login'
+      preLoaderRoute: typeof ApiAuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/session': {
+      id: '/api/auth/session'
+      path: '/api/auth/session'
+      fullPath: '/api/auth/session'
+      preLoaderRoute: typeof ApiAuthSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/signup': {
+      id: '/api/auth/signup'
+      path: '/api/auth/signup'
+      fullPath: '/api/auth/signup'
+      preLoaderRoute: typeof ApiAuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/whatsapp/session': {
+      id: '/api/whatsapp/session'
+      path: '/api/whatsapp/session'
+      fullPath: '/api/whatsapp/session'
+      preLoaderRoute: typeof ApiWhatsappSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/images/$': {
       id: '/api/public/images/$'
       path: '/api/public/images/$'
@@ -622,6 +922,21 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsSlugRoute: ProductsSlugRoute,
   CategoriesIndexRoute: CategoriesIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
+  ApiAdminBannersRoute: ApiAdminBannersRoute,
+  ApiAdminCategoriesRoute: ApiAdminCategoriesRoute,
+  ApiAdminDashboardRoute: ApiAdminDashboardRoute,
+  ApiAdminInquiriesRoute: ApiAdminInquiriesRoute,
+  ApiAdminProductsRoute: ApiAdminProductsRoute,
+  ApiAdminSettingsRoute: ApiAdminSettingsRoute,
+  ApiAdminUploadRoute: ApiAdminUploadRoute,
+  ApiAdminVisitorsRoute: ApiAdminVisitorsRoute,
+  ApiAdminWhatsappRoute: ApiAdminWhatsappRoute,
+  ApiAdminWhatsappGatewayRoute: ApiAdminWhatsappGatewayRoute,
+  ApiAuthLoginRoute: ApiAuthLoginRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthSessionRoute: ApiAuthSessionRoute,
+  ApiAuthSignupRoute: ApiAuthSignupRoute,
+  ApiWhatsappSessionRoute: ApiWhatsappSessionRoute,
   ApiPublicImagesSplatRoute: ApiPublicImagesSplatRoute,
 }
 export const routeTree = rootRouteImport

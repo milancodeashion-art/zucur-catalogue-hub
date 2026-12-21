@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { logWhatsappEnquiryFn } from "@/lib/catalog.functions";
 
 import { formatPrice, type Product, type SiteSettings } from "./catalog";
 import type { VisitorRecord } from "./visitor";
@@ -75,10 +75,9 @@ export async function logWhatsappEnquiry(params: {
   productId: string | null;
   enquiryType: "product" | "stock_alert" | "general";
 }): Promise<void> {
-  const { error } = await supabase.from("whatsapp_enquiries").insert({
-    visitor_id: params.visitorId,
-    product_id: params.productId,
-    enquiry_type: params.enquiryType,
-  });
-  if (error) console.error("Failed to log WhatsApp enquiry", error.message);
+  try {
+    await logWhatsappEnquiryFn({ data: params });
+  } catch (error) {
+    console.error("Failed to log WhatsApp enquiry", error);
+  }
 }

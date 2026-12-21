@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import type { SiteSettings } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_authenticated/admin/settings")({
   staticData: { sitemap: false },
@@ -43,13 +44,8 @@ function AdminSettings() {
   const settings = useQuery({
     queryKey: ["admin-settings"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("site_settings")
-        .select("*")
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
+      const res = await apiFetch<{ settings: SiteSettings | null }>("/api/admin/settings");
+      return res.settings;
     },
   });
 
@@ -71,6 +67,7 @@ function AdminSettings() {
   const save = useMutation({
     mutationFn: async () => {
       const payload = {
+        id: settings.data?.id,
         business_name: form.business_name.trim() || "ZUCUR MART",
         whatsapp_number: form.whatsapp_number.replace(/[^0-9]/g, ""),
         email: form.email.trim() || null,
@@ -80,14 +77,10 @@ function AdminSettings() {
         default_whatsapp_message: form.default_whatsapp_message.trim() || null,
         currency: form.currency.trim() || "INR",
       };
-      const existingId = settings.data?.id;
-      if (existingId) {
-        const { error } = await supabase.from("site_settings").update(payload).eq("id", existingId);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("site_settings").insert(payload);
-        if (error) throw error;
-      }
+      await apiFetch("/api/admin/settings", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
     },
     onSuccess: () => {
       toast.success("Settings saved");

@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { getRouterInstance } from "@tanstack/react-start";
 
 import {
@@ -12,11 +11,12 @@ import {
   SITEMAP_STATIC_PATHS,
   type SitemapEntry,
 } from "@/lib/sitemap";
+import { getDB } from "@/server/cf";
+import { listSitemapEntries } from "@/server/db";
 
 const BASE_URL = "https://zucurmart.in";
 const PRODUCT_ROUTE_ID = "/products/$slug";
 const CATEGORY_ROUTE_ID = "/categories/$slug";
-const PAGE_SIZE = 1000;
 const XML_HEADERS = {
   "Content-Type": "application/xml; charset=utf-8",
   "Cache-Control": "public, max-age=300, stale-while-revalidate=300",
@@ -28,32 +28,6 @@ interface SitemapData {
   pages: SitemapEntry[];
   categories: SitemapEntry[];
   products: SitemapEntry[];
-}
-
-function publicClient() {
-  const key =
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  const url =
-    import.meta.env["VITE_SUPABASE_URL"] ??
-    process.env["SUPABASE_URL"] ??
-    process.env["VITE_SUPABASE_URL"];
-  if (!key || !url) throw new Error("Public Supabase configuration is missing");
-
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
-          headers.delete("Authorization");
-        }
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
 }
 
 function lastmodDate(value: string | null | undefined): string {
@@ -83,40 +57,20 @@ async function fetchSitemapData(): Promise<SitemapData> {
   const includeProducts = isSitemapRouteIncluded(router.routesById[PRODUCT_ROUTE_ID]);
   if (!includeCategories && !includeProducts) return data;
 
-  const supabase = publicClient();
+  const db = await getDB();
+  const entries = await listSitemapEntries(db);
+
   if (includeCategories) {
-    for (let offset = 0; ; ) {
-      const { data: rows, error } = await supabase
-        .from("categories")
-        .select("slug, updated_at")
-        .eq("active", true)
-        .order("slug")
-        .range(offset, offset + PAGE_SIZE - 1);
-      if (error) throw error;
-      if (!rows?.length) break;
-      for (const row of rows) {
-        const path = dynamicPath(router, CATEGORY_ROUTE_ID, row.slug);
-        if (path) data.categories.push({ path, lastmod: lastmodDate(row.updated_at) });
-      }
-      offset += rows.length;
+    for (const row of entries.categories) {
+      const path = dynamicPath(router, CATEGORY_ROUTE_ID, row.slug);
+      if (path) data.categories.push({ path, lastmod: lastmodDate(row.updated_at) });
     }
   }
 
   if (includeProducts) {
-    for (let offset = 0; ; ) {
-      const { data: rows, error } = await supabase
-        .from("products")
-        .select("slug, updated_at")
-        .eq("active", true)
-        .order("slug")
-        .range(offset, offset + PAGE_SIZE - 1);
-      if (error) throw error;
-      if (!rows?.length) break;
-      for (const row of rows) {
-        const path = dynamicPath(router, PRODUCT_ROUTE_ID, row.slug);
-        if (path) data.products.push({ path, lastmod: lastmodDate(row.updated_at) });
-      }
-      offset += rows.length;
+    for (const row of entries.products) {
+      const path = dynamicPath(router, PRODUCT_ROUTE_ID, row.slug);
+      if (path) data.products.push({ path, lastmod: lastmodDate(row.updated_at) });
     }
   }
   return data;

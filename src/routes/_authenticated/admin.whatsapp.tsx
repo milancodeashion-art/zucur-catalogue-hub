@@ -6,7 +6,15 @@ import { Pagination } from "@/components/admin/Pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+
+interface WhatsappAdminRow {
+  id: string;
+  enquiry_type: string;
+  created_at: string;
+  visitors: { name: string; phone: string } | null;
+  products: { name: string; sku: string } | null;
+}
 
 export const Route = createFileRoute("/_authenticated/admin/whatsapp")({
   staticData: { sitemap: false },
@@ -34,21 +42,17 @@ function AdminWhatsapp() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-whatsapp", from, to, sort, page],
-    queryFn: async () => {
+    queryFn: () => {
       const start = new Date(`${from}T00:00:00`);
       const end = new Date(`${to}T23:59:59.999`);
-      const offset = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await supabase
-        .from("whatsapp_enquiries")
-        .select("id, enquiry_type, created_at, visitors(name, phone), products(name, sku)", {
-          count: "exact",
-        })
-        .gte("created_at", start.toISOString())
-        .lte("created_at", end.toISOString())
-        .order("created_at", { ascending: sort === "oldest" })
-        .range(offset, offset + PAGE_SIZE - 1);
-      if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
+      const params = new URLSearchParams({
+        fromIso: start.toISOString(),
+        toIso: end.toISOString(),
+        sort,
+        page: String(page),
+        pageSize: String(PAGE_SIZE),
+      });
+      return apiFetch<{ rows: WhatsappAdminRow[]; count: number }>(`/api/admin/whatsapp?${params}`);
     },
   });
 

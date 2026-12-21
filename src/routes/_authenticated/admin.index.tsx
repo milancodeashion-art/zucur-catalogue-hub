@@ -2,58 +2,47 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ClipboardList, MessageCircle, Package, Users } from "lucide-react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   staticData: { sitemap: false },
   component: AdminDashboard,
 });
 
-async function countOf(table: "products" | "visitors" | "whatsapp_enquiries" | "bulk_order_inquiries") {
-  const { count, error } = await supabase.from(table).select("id", { count: "exact", head: true });
-  if (error) throw error;
-  return count ?? 0;
+interface DashboardResponse {
+  stats: {
+    products: number;
+    visitors: number;
+    whatsapp: number;
+    bulk: number;
+    stockOut: number;
+  };
+  recent: Array<{
+    id: string;
+    product_name: string | null;
+    customer_name: string;
+    company_name: string | null;
+    required_quantity: number;
+    status: string;
+    created_at: string;
+  }>;
 }
 
 function AdminDashboard() {
-  const stats = useQuery({
-    queryKey: ["admin-stats"],
-    queryFn: async () => {
-      const [products, visitors, whatsapp, bulk] = await Promise.all([
-        countOf("products"),
-        countOf("visitors"),
-        countOf("whatsapp_enquiries"),
-        countOf("bulk_order_inquiries"),
-      ]);
-      const { count: stockOut, error } = await supabase
-        .from("products")
-        .select("id", { count: "exact", head: true })
-        .eq("stock_status", "stock_out");
-      if (error) throw error;
-      return { products, visitors, whatsapp, bulk, stockOut: stockOut ?? 0 };
-    },
-  });
-
-  const recent = useQuery({
-    queryKey: ["admin-recent-inquiries"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("bulk_order_inquiries")
-        .select("id, product_name, customer_name, company_name, required_quantity, status, created_at")
-        .order("created_at", { ascending: false })
-        .limit(6);
-      if (error) throw error;
-      return data;
-    },
+  const { data } = useQuery({
+    queryKey: ["admin-dashboard"],
+    queryFn: () => apiFetch<DashboardResponse>("/api/admin/dashboard"),
   });
 
   const cards = [
-    { label: "Total Products", value: stats.data?.products, icon: Package },
-    { label: "Stock Out", value: stats.data?.stockOut, icon: AlertTriangle },
-    { label: "Visitors", value: stats.data?.visitors, icon: Users },
-    { label: "WhatsApp Enquiries", value: stats.data?.whatsapp, icon: MessageCircle },
-    { label: "Bulk Inquiries", value: stats.data?.bulk, icon: ClipboardList },
+    { label: "Total Products", value: data?.stats.products, icon: Package },
+    { label: "Stock Out", value: data?.stats.stockOut, icon: AlertTriangle },
+    { label: "Visitors", value: data?.stats.visitors, icon: Users },
+    { label: "WhatsApp Enquiries", value: data?.stats.whatsapp, icon: MessageCircle },
+    { label: "Bulk Inquiries", value: data?.stats.bulk, icon: ClipboardList },
   ];
+
+  const recent = data?.recent ?? [];
 
   return (
     <div className="space-y-6">
@@ -88,8 +77,8 @@ function AdminDashboard() {
           </Link>
         </div>
         <div className="divide-y divide-border">
-          {recent.data?.length ? (
-            recent.data.map((row) => (
+          {recent.length ? (
+            recent.map((row) => (
               <div key={row.id} className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
                 <span className="font-medium text-navy">{row.product_name}</span>
                 <span className="text-muted-foreground">· {row.required_quantity} units</span>

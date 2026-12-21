@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import zucurLogo from "@/assets/zucur_logo.png";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch, type AuthUser } from "@/lib/api";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/auth")({
       description:
         "Secure sign-in for the Zucur Mart wholesale administration portal.",
       path: "/auth",
-    noindex: true,
+      noindex: true,
     }),
   component: AuthPage,
 });
@@ -31,9 +31,11 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/admin", replace: true });
-    });
+    void apiFetch<{ user: AuthUser | null }>("/api/auth/session")
+      .then((res) => {
+        if (res.user) void navigate({ to: "/admin", replace: true });
+      })
+      .catch(() => {});
   }, [navigate]);
 
   async function handleSubmit(event: React.FormEvent) {
@@ -43,36 +45,18 @@ function AuthPage() {
       return;
     }
     setBusy(true);
-    if (mode === "signin") {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+    try {
+      const endpoint = mode === "signin" ? "/api/auth/login" : "/api/auth/signup";
+      await apiFetch<{ user: AuthUser }>(endpoint, {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim(), password }),
       });
+      void navigate({ to: "/admin", replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Authentication failed.");
+    } finally {
       setBusy(false);
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      void navigate({ to: "/admin", replace: true });
-      return;
     }
-
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/admin` },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (data.session) {
-      void navigate({ to: "/admin", replace: true });
-      return;
-    }
-    toast.success("Check your email to confirm the account, then sign in.");
-    setMode("signin");
   }
 
   return (

@@ -19,9 +19,9 @@ import {
 import { MoqBadge } from "@/components/site/badges";
 import { PageHeader, SiteLayout } from "@/components/site/SiteLayout";
 import { WhatsappEnquiryButton } from "@/components/site/WhatsappEnquiryButton";
-import { supabase } from "@/integrations/supabase/client";
 import { categoriesQuery, productsQuery } from "@/lib/catalog";
 import { useVisitor } from "@/lib/visitor";
+import { submitBulkInquiryFn } from "@/lib/catalog.functions";
 
 export const Route = createFileRoute("/bulk-order-inquiry")({
   validateSearch: (search: Record<string, unknown>): { product?: string } => {
@@ -135,25 +135,28 @@ function BulkOrderInquiryPage() {
     if (Object.keys(next).length > 0) return;
 
     setSaving(true);
-    const { error } = await supabase.from("bulk_order_inquiries").insert({
-      visitor_id: visitor?.id ?? null,
-      product_id: selected?.id ?? null,
-      product_name: selected?.name ?? "Multiple / custom requirement",
-      product_sku: selected?.sku ?? null,
-      company_name: form.companyName.trim() || null,
-      required_quantity: Math.round(quantity),
-      customer_name: form.name.trim(),
-      customer_phone: form.phone.trim(),
-      customer_email: form.email.trim() || null,
-      delivery_location: form.location.trim() || null,
-      message: form.message.trim() || null,
-    });
-    setSaving(false);
-
-    if (error) {
+    try {
+      await submitBulkInquiryFn({
+        data: {
+          visitor_id: visitor?.id ?? null,
+          product_id: selected?.id ?? null,
+          product_name: selected?.name ?? "Multiple / custom requirement",
+          product_sku: selected?.sku ?? null,
+          company_name: form.companyName.trim() || null,
+          required_quantity: Math.round(quantity),
+          customer_name: form.name.trim(),
+          customer_phone: form.phone.trim(),
+          customer_email: form.email.trim() || null,
+          delivery_location: form.location.trim() || null,
+          message: form.message.trim() || null,
+        },
+      });
+    } catch {
+      setSaving(false);
       toast.error("Could not send your inquiry. Please try again.");
       return;
     }
+    setSaving(false);
     setDone(true);
     toast.success("Inquiry received — our wholesale desk will contact you shortly.");
   }

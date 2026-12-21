@@ -6,7 +6,23 @@ import { toast } from "sonner";
 import { Pagination } from "@/components/admin/Pagination";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+
+interface BulkInquiryRow {
+  id: string;
+  product_name: string | null;
+  product_sku: string | null;
+  required_quantity: number;
+  customer_name: string;
+  company_name: string | null;
+  customer_phone: string;
+  customer_email: string | null;
+  delivery_location: string | null;
+  message: string | null;
+  status: string;
+  admin_notes: string | null;
+  created_at: string;
+}
 
 export const Route = createFileRoute("/_authenticated/admin/inquiries")({
   staticData: { sitemap: false },
@@ -28,28 +44,22 @@ function AdminInquiries() {
 
   const inquiries = useQuery({
     queryKey: ["admin-inquiries", filter, page],
-    queryFn: async () => {
-      let query = supabase.from("bulk_order_inquiries").select("*", { count: "exact" });
-      if (filter !== "All") query = query.eq("status", filter);
-      const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await query
-        .order("created_at", { ascending: false })
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
+    queryFn: () => {
+      const params = new URLSearchParams({
+        status: filter,
+        page: String(page),
+        pageSize: String(PAGE_SIZE),
+      });
+      return apiFetch<{ rows: BulkInquiryRow[]; count: number }>(`/api/admin/inquiries?${params}`);
     },
   });
 
   const update = useMutation({
     mutationFn: async (input: { id: string; status?: string; admin_notes?: string }) => {
-      const patch: { status?: string; admin_notes?: string } = {};
-      if (input.status !== undefined) patch.status = input.status;
-      if (input.admin_notes !== undefined) patch.admin_notes = input.admin_notes;
-      const { error } = await supabase
-        .from("bulk_order_inquiries")
-        .update(patch)
-        .eq("id", input.id);
-      if (error) throw error;
+      await apiFetch("/api/admin/inquiries", {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      });
     },
     onSuccess: () => {
       toast.success("Inquiry updated");

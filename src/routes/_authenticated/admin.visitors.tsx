@@ -3,7 +3,18 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Pagination } from "@/components/admin/Pagination";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+
+interface VisitorAdminRow {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  first_visit: string;
+  last_visit: string;
+  visit_count: number;
+  enquiries: number;
+}
 
 export const Route = createFileRoute("/_authenticated/admin/visitors")({
   staticData: { sitemap: false },
@@ -17,24 +28,10 @@ function AdminVisitors() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-visitors", page],
-    queryFn: async () => {
-      const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await supabase
-        .from("visitors")
-        .select(
-          "id, name, phone, email, first_visit, last_visit, visit_count, whatsapp_enquiries(count)",
-          { count: "exact" },
-        )
-        .order("last_visit", { ascending: false })
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      const rows = (data ?? []).map((row) => {
-        const relation = (row as unknown as { whatsapp_enquiries?: { count: number }[] })
-          .whatsapp_enquiries;
-        return { ...row, enquiries: relation?.[0]?.count ?? 0 };
-      });
-      return { rows, count: count ?? 0 };
-    },
+    queryFn: () =>
+      apiFetch<{ rows: VisitorAdminRow[]; count: number }>(
+        `/api/admin/visitors?page=${page}&pageSize=${PAGE_SIZE}`,
+      ),
   });
 
   const rows = data?.rows ?? [];

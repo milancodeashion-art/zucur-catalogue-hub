@@ -1,10 +1,10 @@
-import { supabase } from "@/integrations/supabase/client";
-
-export const IMAGE_BUCKET = "catalogue";
 const ALLOWED = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/avif", "image/gif"];
 const MAX_BYTES = 10 * 1024 * 1024;
+const LEGACY_PREFIX = "/api/public/images/";
+const SUPABASE_PUBLIC_REGEX =
+  /^https?:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/catalogue\/(.+)$/;
 
-/** Uploads one image to secure storage and returns the public reference to store in the database. */
+/** Uploads one image to Cloudflare R2 and returns the public URL path to store in D1. */
 export async function uploadImage(file: File, folder: "products" | "categories" | "banners") {
   if (!ALLOWED.includes(file.type.toLowerCase())) {
     throw new Error("Unsupported image format. Please use JPG, PNG, WEBP, AVIF or GIF.");
@@ -12,31 +12,47 @@ export async function uploadImage(file: File, folder: "products" | "categories" 
   if (file.size > MAX_BYTES) {
     throw new Error("Image is too large. Please upload a file under 10 MB.");
   }
-  const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${folder}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, {
-    cacheControl: "31536000",
-    contentType: file.type,
-    upsert: false,
+
+  const body = new FormData();
+  body.append("file", file);
+  body.append("folder", folder);
+
+  const res = await fetch("/api/admin/upload", {
+    method: "POST",
+    credentials: "same-origin",
+    body,
   });
-  if (error) throw new Error("Image upload failed. Please try again.");
-  return publicUrl(path);
+
+  if (!res.ok) {
+    let message = "Image upload failed. Please try again.";
+    try {
+      const err = (await res.json()) as { error?: string };
+      if (err?.error) message = err.error;
+    } catch {
+      // ignore parse failure
+    }
+    throw new Error(message);
+  }
+
+  const data = (await res.json()) as { url: string };
+  return data.url;
 }
 
-/** Public Storage URL for a path inside the catalogue bucket. */
+/** Public Worker URL for a key inside the R2 catalogue bucket. */
 export function publicUrl(path: string): string {
-  return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+  const clean = path.replace(/^\/+/, "");
+  return `${LEGACY_PREFIX}${clean}`;
 }
-
-const LEGACY_PREFIX = "/api/public/images/";
 
 /**
  * Resolves any stored image reference to a directly loadable URL.
- * Older records store the legacy proxy path; those are mapped to the public Storage URL.
+ * Maps legacy Supabase Storage URLs and bare keys onto `/api/public/images/...`.
  */
 export function imageSrc(value: string | null | undefined): string | null {
   if (!value) return null;
-  if (value.startsWith(LEGACY_PREFIX)) return publicUrl(value.slice(LEGACY_PREFIX.length));
+  const legacySupa = value.match(SUPABASE_PUBLIC_REGEX);
+  if (legacySupa?.[1]) return publicUrl(legacySupa[1]);
+  if (value.startsWith(LEGACY_PREFIX)) return value;
   if (/^(https?:)?\/\//.test(value) || value.startsWith("/") || value.startsWith("data:")) return value;
   return publicUrl(value);
 }

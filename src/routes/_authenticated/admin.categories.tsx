@@ -18,7 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import type { Category } from "@/lib/catalog";
 import { imageSrc } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/admin/categories")({
@@ -63,16 +64,10 @@ function AdminCategories() {
 
   const categories = useQuery({
     queryKey: ["admin-categories", page],
-    queryFn: async () => {
-      const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await supabase
-        .from("categories")
-        .select("id, name, slug, description, image, display_order, active, featured", { count: "exact" })
-        .order("display_order")
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
-    },
+    queryFn: () =>
+      apiFetch<{ rows: Category[]; count: number }>(
+        `/api/admin/categories?page=${page}&pageSize=${PAGE_SIZE}`,
+      ),
   });
 
   useEffect(() => {
@@ -84,6 +79,7 @@ function AdminCategories() {
   const save = useMutation({
     mutationFn: async (input: Draft) => {
       const payload = {
+        id: input.id,
         name: input.name.trim(),
         slug: input.slug.trim() || slugify(input.name),
         description: input.description.trim() || null,
@@ -92,13 +88,10 @@ function AdminCategories() {
         active: input.active,
         featured: input.featured,
       };
-      if (input.id) {
-        const { error } = await supabase.from("categories").update(payload).eq("id", input.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("categories").insert(payload);
-        if (error) throw error;
-      }
+      await apiFetch("/api/admin/categories", {
+        method: input.id ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
     },
     onSuccess: () => {
       toast.success("Category saved");
@@ -112,8 +105,7 @@ function AdminCategories() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("categories").delete().eq("id", id);
-      if (error) throw error;
+      await apiFetch(`/api/admin/categories?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     },
     onSuccess: () => {
       toast.success("Category deleted");

@@ -1,7 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import { supabase } from "@/integrations/supabase/client";
 import { imageSrc } from "@/lib/upload";
+import {
+  getBannersFn,
+  getCategoriesFn,
+  getProductBySlugFn,
+  getProductsFn,
+  getSettingsFn,
+} from "@/lib/catalog.functions";
 
 export type StockStatus = "available" | "stock_out";
 
@@ -52,68 +58,26 @@ export interface SiteSettings {
   currency: string;
 }
 
-const PRODUCT_SELECT =
-  "id, category_id, name, slug, sku, description, specifications, price, discounted_price, moq, stock_status, featured, active, created_at, category:categories(name, slug), product_images(image_url, display_order)";
-
-function unwrap<T>(data: unknown): T {
-  return data as T;
-}
-
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
-  queryFn: async (): Promise<Category[]> => {
-    const { data, error } = await supabase
-      .from("categories")
-      .select("id, name, slug, description, image, display_order, active, featured")
-      .eq("active", true)
-      .order("display_order", { ascending: true });
-    if (error) throw error;
-    return unwrap<Category[]>(data ?? []);
-  },
+  queryFn: (): Promise<Category[]> => getCategoriesFn(),
 });
 
 export const productsQuery = queryOptions({
   queryKey: ["products"],
-  queryFn: async (): Promise<Product[]> => {
-    const { data, error } = await supabase
-      .from("products")
-      .select(PRODUCT_SELECT)
-      .eq("active", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return unwrap<Product[]>(data ?? []);
-  },
+  queryFn: (): Promise<Product[]> => getProductsFn(),
 });
 
 export function productQuery(slug: string) {
   return queryOptions({
     queryKey: ["product", slug],
-    queryFn: async (): Promise<Product | null> => {
-      const { data, error } = await supabase
-        .from("products")
-        .select(PRODUCT_SELECT)
-        .eq("slug", slug)
-        .eq("active", true)
-        .maybeSingle();
-      if (error) throw error;
-      return data ? unwrap<Product>(data) : null;
-    },
+    queryFn: (): Promise<Product | null> => getProductBySlugFn({ data: { slug } }),
   });
 }
 
 export const settingsQuery = queryOptions({
   queryKey: ["site-settings"],
-  queryFn: async (): Promise<SiteSettings | null> => {
-    const { data, error } = await supabase
-      .from("site_settings")
-      .select(
-        "id, business_name, whatsapp_number, email, phone, address, business_hours, default_whatsapp_message, currency",
-      )
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    return data ? unwrap<SiteSettings>(data) : null;
-  },
+  queryFn: (): Promise<SiteSettings | null> => getSettingsFn(),
 });
 
 export function productImage(product: Pick<Product, "product_images">): string | null {
@@ -157,13 +121,5 @@ export interface Banner {
 
 export const bannersQuery = queryOptions({
   queryKey: ["banners"],
-  queryFn: async (): Promise<Banner[]> => {
-    const { data, error } = await supabase
-      .from("banners")
-      .select("id, image, title, description, button_text, button_link, display_order, active")
-      .eq("active", true)
-      .order("display_order", { ascending: true });
-    if (error) throw error;
-    return unwrap<Banner[]>(data ?? []);
-  },
+  queryFn: (): Promise<Banner[]> => getBannersFn(),
 });

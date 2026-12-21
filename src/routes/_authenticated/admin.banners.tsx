@@ -19,7 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { apiFetch } from "@/lib/api";
+import type { Banner } from "@/lib/catalog";
 import { imageSrc } from "@/lib/upload";
 
 export const Route = createFileRoute("/_authenticated/admin/banners")({
@@ -59,16 +60,10 @@ function AdminBanners() {
 
   const banners = useQuery({
     queryKey: ["admin-banners", page],
-    queryFn: async () => {
-      const from = (page - 1) * PAGE_SIZE;
-      const { data, error, count } = await supabase
-        .from("banners")
-        .select("*", { count: "exact" })
-        .order("display_order", { ascending: true })
-        .range(from, from + PAGE_SIZE - 1);
-      if (error) throw error;
-      return { rows: data ?? [], count: count ?? 0 };
-    },
+    queryFn: () =>
+      apiFetch<{ rows: Banner[]; count: number }>(
+        `/api/admin/banners?page=${page}&pageSize=${PAGE_SIZE}`,
+      ),
   });
 
   useEffect(() => {
@@ -85,6 +80,7 @@ function AdminBanners() {
   const save = useMutation({
     mutationFn: async (input: Draft) => {
       const payload = {
+        id: input.id,
         image: input.image,
         title: input.title.trim() || null,
         description: input.description.trim() || null,
@@ -93,13 +89,10 @@ function AdminBanners() {
         display_order: Number(input.display_order) || 0,
         active: input.active,
       };
-      if (input.id) {
-        const { error } = await supabase.from("banners").update(payload).eq("id", input.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from("banners").insert(payload);
-        if (error) throw error;
-      }
+      await apiFetch("/api/admin/banners", {
+        method: input.id ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
     },
     onSuccess: () => {
       toast.success("Banner saved");
@@ -111,11 +104,10 @@ function AdminBanners() {
 
   const toggle = useMutation({
     mutationFn: async (input: { id: string; active: boolean }) => {
-      const { error } = await supabase
-        .from("banners")
-        .update({ active: input.active })
-        .eq("id", input.id);
-      if (error) throw error;
+      await apiFetch("/api/admin/banners", {
+        method: "PATCH",
+        body: JSON.stringify(input),
+      });
     },
     onSuccess: () => {
       toast.success("Banner status updated");
@@ -126,8 +118,7 @@ function AdminBanners() {
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("banners").delete().eq("id", id);
-      if (error) throw error;
+      await apiFetch(`/api/admin/banners?id=${encodeURIComponent(id)}`, { method: "DELETE" });
     },
     onSuccess: () => {
       toast.success("Banner deleted");

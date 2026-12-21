@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "milancodeashion-art-zucur-catalogue-hub",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zucur-catalogue-db",
+      "database_id": "d9ecaa3b-2981-4915-84bd-31548fe80439",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CATALOGUE_KV",
+      "id": "2afb0fd6d66e4624af82028ce364adc3"
+    }
+  ]
+}
